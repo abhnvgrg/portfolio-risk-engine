@@ -1,0 +1,37 @@
+{
+  "name": "India Blue Chip",
+  "holdings": [
+    {
+      "ticker": "RELIANCE.NS",
+      "shares": 50.0,
+      "cost_basis": 2500.0,
+      "purchase_date": null
+    },
+    {
+      "ticker": "TCS.NS",
+      "shares": 30.0,
+      "cost_basis": 3800.0,
+      "purchase_date": null
+    },
+    {
+      "ticker": "HDFCBANK.NS",
+      "shares": 100.0,
+      "cost_basis": 1600.0,
+      "purchase_date": null
+    },
+    {
+      "ticker": "INFY.NS",
+      "shares": 80.0,
+      "cost_basis": 1500.0,
+      "purchase_date": null
+    },
+    {
+      "ticker": "ICICIBANK.NS",
+      "shares": 150.0,
+      "cost_basis": 1000.0,
+      "purchase_date": null
+    }
+  ],
+  "cash": 100000,
+  "created_at": "2026-03-29T18:46:59.146761"
+}

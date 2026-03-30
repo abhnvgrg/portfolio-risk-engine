@@ -1,0 +1,37 @@
+{
+  "name": "Balanced Portfolio",
+  "holdings": [
+    {
+      "ticker": "SPY",
+      "shares": 100.0,
+      "cost_basis": 450.0,
+      "purchase_date": null
+    },
+    {
+      "ticker": "BND",
+      "shares": 150.0,
+      "cost_basis": 72.0,
+      "purchase_date": null
+    },
+    {
+      "ticker": "VEA",
+      "shares": 80.0,
+      "cost_basis": 48.0,
+      "purchase_date": null
+    },
+    {
+      "ticker": "GLD",
+      "shares": 30.0,
+      "cost_basis": 185.0,
+      "purchase_date": null
+    },
+    {
+      "ticker": "VNQ",
+      "shares": 40.0,
+      "cost_basis": 90.0,
+      "purchase_date": null
+    }
+  ],
+  "cash": 10000,
+  "created_at": "2026-03-29T18:07:51.969258"
+}

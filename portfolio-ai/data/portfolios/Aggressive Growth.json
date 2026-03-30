@@ -1,0 +1,37 @@
+{
+  "name": "Aggressive Growth",
+  "holdings": [
+    {
+      "ticker": "QQQ",
+      "shares": 50.0,
+      "cost_basis": 380.0,
+      "purchase_date": null
+    },
+    {
+      "ticker": "NVDA",
+      "shares": 30.0,
+      "cost_basis": 450.0,
+      "purchase_date": null
+    },
+    {
+      "ticker": "TSLA",
+      "shares": 25.0,
+      "cost_basis": 250.0,
+      "purchase_date": null
+    },
+    {
+      "ticker": "AMZN",
+      "shares": 20.0,
+      "cost_basis": 175.0,
+      "purchase_date": null
+    },
+    {
+      "ticker": "META",
+      "shares": 15.0,
+      "cost_basis": 480.0,
+      "purchase_date": null
+    }
+  ],
+  "cash": 5000,
+  "created_at": "2026-03-29T18:23:18.426037"
+}

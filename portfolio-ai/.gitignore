@@ -1,0 +1,46 @@
+# Virtual environments
+venv/
+.venv/
+env/
+
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+
+# Generated data files
+data/cache/
+data/*.csv
+data/*.npy
+data/optimal_portfolios.json
+data/scenario_results.json
+data/portfolios_meta.json
+
+# Windows batch files
+*.bat
+
+# Internal/tracking docs
+COMPLETION.md
+STATUS.md
+QUICKSTART.md
+PROJECT_SUMMARY.md
+
+# Test files
+test_suite.py
+final_test.py
+run_tests.bat
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
