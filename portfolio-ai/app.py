@@ -17,9 +17,9 @@ import os
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), 'src'))
 
 from data_manager import DataManager, PortfolioManager, Portfolio, Holding, EXAMPLE_PORTFOLIOS, Market, INDIAN_BLUE_CHIPS, INDIAN_ETFS
-from risk_engine_v2 import AdvancedRiskEngine, VaRMethod
-from optimizer_v2 import PortfolioOptimizer
-from scenario_engine_v2 import ScenarioEngine, HistoricalCrisis
+from risk_engine import AdvancedRiskEngine, VaRMethod
+from optimizer import PortfolioOptimizer
+from scenario_engine import ScenarioEngine, HistoricalCrisis
 
 # Page config
 st.set_page_config(
@@ -603,7 +603,7 @@ else:
     
     # ===== TAB 4: STRESS TESTS =====
     with tab4:
-        st.markdown("### 🔥 Historical Stress Tests")
+        st.markdown("###  Historical Stress Tests")
         st.caption("How would your portfolio perform during major market crises?")
         
         # Run all historical scenarios
@@ -769,11 +769,3 @@ else:
             col2.metric("Max Drawdown", f"{custom_result.max_drawdown*100:.1f}%")
             col3.metric("Est. Volatility", f"{custom_result.portfolio_volatility*100:.1f}%")
 
-# Footer
-st.markdown("---")
-st.markdown("""
-<div style='text-align: center; color: #64748b; font-size: 0.85rem;'>
-    <strong>AI Portfolio Risk Analyzer Pro v2.0</strong><br>
-    Built with Streamlit • Powered by quantitative finance
-</div>
-""", unsafe_allow_html=True)
