@@ -1,0 +1,8 @@
+# Personal engineering notes, not part of the repository
+docs/
+
+venv/
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
