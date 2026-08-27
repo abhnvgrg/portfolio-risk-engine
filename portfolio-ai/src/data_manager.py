@@ -538,15 +538,53 @@ class DataManager:
         return results
 
 
+class InvalidPortfolioName(ValueError):
+    pass
+
+
 class PortfolioManager:
     """
     Manage user portfolios
     """
     
     PORTFOLIO_DIR = "data/portfolios"
+    MAX_NAME_LENGTH = 100
     
     def __init__(self):
         os.makedirs(self.PORTFOLIO_DIR, exist_ok=True)
+    
+    def _portfolio_path(self, name: str) -> str:
+        """Resolve a portfolio name to a path inside PORTFOLIO_DIR.
+
+        The name reaches this from user input in the dashboard, so it is
+        resolved and then checked for containment rather than filtered as a
+        string. Without this, a name of "../../anything" writes, reads, or
+        deletes outside the portfolio directory.
+        """
+        if not isinstance(name, str) or not name.strip():
+            raise InvalidPortfolioName("A portfolio name is required")
+        if len(name) > self.MAX_NAME_LENGTH:
+            raise InvalidPortfolioName(
+                f"Portfolio names must be {self.MAX_NAME_LENGTH} characters or fewer"
+            )
+        if chr(0) in name:
+            raise InvalidPortfolioName("Portfolio name contains a null byte")
+        if os.path.sep in name or (os.path.altsep and os.path.altsep in name):
+            raise InvalidPortfolioName(
+                f"Portfolio names may not contain path separators: {name!r}"
+            )
+        if os.path.pardir in name.split():
+            raise InvalidPortfolioName(f"Invalid portfolio name: {name!r}")
+        
+        root = os.path.abspath(self.PORTFOLIO_DIR)
+        candidate = os.path.abspath(os.path.join(root, f"{name}.json"))
+        
+        if os.path.dirname(candidate) != root:
+            raise InvalidPortfolioName(
+                f"{name!r} resolves outside the portfolio directory"
+            )
+        
+        return candidate
     
     def create_portfolio(
         self,
@@ -586,7 +624,7 @@ class PortfolioManager:
     
     def save_portfolio(self, portfolio: Portfolio):
         """Save portfolio to disk"""
-        filepath = os.path.join(self.PORTFOLIO_DIR, f"{portfolio.name}.json")
+        filepath = self._portfolio_path(portfolio.name)
         
         data = {
             'name': portfolio.name,
@@ -600,7 +638,7 @@ class PortfolioManager:
     
     def load_portfolio(self, name: str) -> Optional[Portfolio]:
         """Load portfolio from disk"""
-        filepath = os.path.join(self.PORTFOLIO_DIR, f"{name}.json")
+        filepath = self._portfolio_path(name)
         
         if not os.path.exists(filepath):
             return None
@@ -623,7 +661,7 @@ class PortfolioManager:
     
     def delete_portfolio(self, name: str):
         """Delete a portfolio"""
-        filepath = os.path.join(self.PORTFOLIO_DIR, f"{name}.json")
+        filepath = self._portfolio_path(name)
         if os.path.exists(filepath):
             os.remove(filepath)
     
