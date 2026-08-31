@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -14,17 +15,26 @@ sys.path.insert(0, str(ROOT / "src"))
 DATA = ROOT / "data"
 
 
+def require_data(*names: str) -> None:
+    missing = [name for name in names if not (DATA / name).exists()]
+    if not missing:
+        return
+
+    listed = " and ".join(f"data/{name}" for name in missing)
+    if os.getenv("CI"):
+        pytest.fail(f"committed test data missing from this checkout: {listed}")
+    pytest.skip(f"test data not present: {listed}")
+
+
 @pytest.fixture(scope="session")
 def returns() -> pd.DataFrame:
-    if not (DATA / "returns.csv").exists():
-        pytest.skip("data/returns.csv is not present")
+    require_data("returns.csv")
     return pd.read_csv(DATA / "returns.csv", index_col=0, parse_dates=True)
 
 
 @pytest.fixture(scope="session")
 def optimal_portfolios() -> dict:
-    if not (DATA / "optimal_portfolios.json").exists():
-        pytest.skip("data/optimal_portfolios.json is not present")
+    require_data("optimal_portfolios.json")
     with open(DATA / "optimal_portfolios.json", encoding="utf-8") as handle:
         return json.load(handle)
 
@@ -77,6 +87,8 @@ def synthetic_returns() -> pd.DataFrame:
 
 @pytest.fixture
 def client():
+    require_data("returns.csv", "optimal_portfolios.json")
+
     from fastapi.testclient import TestClient
 
     from api import app

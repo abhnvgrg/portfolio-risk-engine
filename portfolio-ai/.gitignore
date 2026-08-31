@@ -18,6 +18,10 @@ data/optimal_portfolios.json
 data/scenario_results.json
 data/portfolios_meta.json
 
+# The two the test suite needs, so a clean checkout can run it
+!data/returns.csv
+!data/optimal_portfolios.json
+
 # Windows batch files
 *.bat
 

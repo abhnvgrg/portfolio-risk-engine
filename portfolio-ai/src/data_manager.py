@@ -443,6 +443,9 @@ class InvalidPortfolioName(ValueError):
     pass
 
 
+PATH_SEPARATORS = ("/", "\\")
+
+
 class PortfolioManager:
     PORTFOLIO_DIR = "data/portfolios"
     MAX_NAME_LENGTH = 100
@@ -459,7 +462,7 @@ class PortfolioManager:
             )
         if chr(0) in name:
             raise InvalidPortfolioName("Portfolio name contains a null byte")
-        if os.path.sep in name or (os.path.altsep and os.path.altsep in name):
+        if any(separator in name for separator in PATH_SEPARATORS):
             raise InvalidPortfolioName(
                 f"Portfolio names may not contain path separators: {name!r}"
             )
