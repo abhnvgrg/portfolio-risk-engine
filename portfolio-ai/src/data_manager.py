@@ -1,8 +1,3 @@
-"""
-Data Manager v2.0
-Real market data with multiple sources and user portfolio support
-"""
-
 import yfinance as yf
 import pandas as pd
 import numpy as np
@@ -24,85 +19,80 @@ class Market(Enum):
     INDIA = "india"
     MIXED = "mixed"
 
-# Indian market indices
 INDIAN_BENCHMARKS = {
-    'NIFTY50': '^NSEI',      # Nifty 50 Index
-    'SENSEX': '^BSESN',      # BSE Sensex
-    'NIFTYBANK': '^NSEBANK', # Nifty Bank
-    'NIFTYIT': '^CNXIT',     # Nifty IT
+    'NIFTY50': '^NSEI',
+    'SENSEX': '^BSESN',
+    'NIFTYBANK': '^NSEBANK',
+    'NIFTYIT': '^CNXIT',
 }
 
-# US market indices
 US_BENCHMARKS = {
-    'SPY': 'SPY',            # S&P 500 ETF
-    'SPX': '^GSPC',          # S&P 500 Index
-    'DJI': '^DJI',           # Dow Jones
-    'NASDAQ': '^IXIC',       # NASDAQ Composite
+    'SPY': 'SPY',
+    'SPX': '^GSPC',
+    'DJI': '^DJI',
+    'NASDAQ': '^IXIC',
 }
 
-# Top Indian stocks by market cap (NSE tickers)
 INDIAN_BLUE_CHIPS = {
-    'RELIANCE': 'RELIANCE.NS',    # Reliance Industries
-    'TCS': 'TCS.NS',              # Tata Consultancy Services
-    'HDFCBANK': 'HDFCBANK.NS',    # HDFC Bank
-    'INFY': 'INFY.NS',            # Infosys
-    'ICICIBANK': 'ICICIBANK.NS',  # ICICI Bank
-    'HINDUNILVR': 'HINDUNILVR.NS', # Hindustan Unilever
-    'ITC': 'ITC.NS',              # ITC Limited
-    'BHARTIARTL': 'BHARTIARTL.NS', # Bharti Airtel
-    'SBIN': 'SBIN.NS',            # State Bank of India
-    'LT': 'LT.NS',                # Larsen & Toubro
-    'BAJFINANCE': 'BAJFINANCE.NS', # Bajaj Finance
-    'KOTAKBANK': 'KOTAKBANK.NS',  # Kotak Mahindra Bank
-    'AXISBANK': 'AXISBANK.NS',    # Axis Bank
-    'ASIANPAINT': 'ASIANPAINT.NS', # Asian Paints
-    'MARUTI': 'MARUTI.NS',        # Maruti Suzuki
-    'TATAMOTORS': 'TATAMOTORS.NS', # Tata Motors
-    'SUNPHARMA': 'SUNPHARMA.NS',  # Sun Pharma
-    'TITAN': 'TITAN.NS',          # Titan Company
-    'WIPRO': 'WIPRO.NS',          # Wipro
-    'HCLTECH': 'HCLTECH.NS',      # HCL Technologies
-    'ADANIENT': 'ADANIENT.NS',    # Adani Enterprises
-    'ADANIPORTS': 'ADANIPORTS.NS', # Adani Ports
-    'TATASTEEL': 'TATASTEEL.NS',  # Tata Steel
-    'POWERGRID': 'POWERGRID.NS',  # Power Grid Corp
-    'NTPC': 'NTPC.NS',            # NTPC
-    'ONGC': 'ONGC.NS',            # ONGC
-    'COALINDIA': 'COALINDIA.NS',  # Coal India
-    'JSWSTEEL': 'JSWSTEEL.NS',    # JSW Steel
-    'TECHM': 'TECHM.NS',          # Tech Mahindra
-    'ULTRACEMCO': 'ULTRACEMCO.NS', # UltraTech Cement
-    'DRREDDY': 'DRREDDY.NS',      # Dr. Reddy's
-    'CIPLA': 'CIPLA.NS',          # Cipla
-    'NESTLEIND': 'NESTLEIND.NS',  # Nestle India
-    'BRITANNIA': 'BRITANNIA.NS',  # Britannia Industries
-    'DIVISLAB': 'DIVISLAB.NS',    # Divi's Labs
-    'EICHERMOT': 'EICHERMOT.NS',  # Eicher Motors
-    'HEROMOTOCO': 'HEROMOTOCO.NS', # Hero MotoCorp
-    'BAJAJ-AUTO': 'BAJAJ-AUTO.NS', # Bajaj Auto
-    'M&M': 'M&M.NS',              # Mahindra & Mahindra
-    'INDUSINDBK': 'INDUSINDBK.NS', # IndusInd Bank
+    'RELIANCE': 'RELIANCE.NS',
+    'TCS': 'TCS.NS',
+    'HDFCBANK': 'HDFCBANK.NS',
+    'INFY': 'INFY.NS',
+    'ICICIBANK': 'ICICIBANK.NS',
+    'HINDUNILVR': 'HINDUNILVR.NS',
+    'ITC': 'ITC.NS',
+    'BHARTIARTL': 'BHARTIARTL.NS',
+    'SBIN': 'SBIN.NS',
+    'LT': 'LT.NS',
+    'BAJFINANCE': 'BAJFINANCE.NS',
+    'KOTAKBANK': 'KOTAKBANK.NS',
+    'AXISBANK': 'AXISBANK.NS',
+    'ASIANPAINT': 'ASIANPAINT.NS',
+    'MARUTI': 'MARUTI.NS',
+    'TATAMOTORS': 'TATAMOTORS.NS',
+    'SUNPHARMA': 'SUNPHARMA.NS',
+    'TITAN': 'TITAN.NS',
+    'WIPRO': 'WIPRO.NS',
+    'HCLTECH': 'HCLTECH.NS',
+    'ADANIENT': 'ADANIENT.NS',
+    'ADANIPORTS': 'ADANIPORTS.NS',
+    'TATASTEEL': 'TATASTEEL.NS',
+    'POWERGRID': 'POWERGRID.NS',
+    'NTPC': 'NTPC.NS',
+    'ONGC': 'ONGC.NS',
+    'COALINDIA': 'COALINDIA.NS',
+    'JSWSTEEL': 'JSWSTEEL.NS',
+    'TECHM': 'TECHM.NS',
+    'ULTRACEMCO': 'ULTRACEMCO.NS',
+    'DRREDDY': 'DRREDDY.NS',
+    'CIPLA': 'CIPLA.NS',
+    'NESTLEIND': 'NESTLEIND.NS',
+    'BRITANNIA': 'BRITANNIA.NS',
+    'DIVISLAB': 'DIVISLAB.NS',
+    'EICHERMOT': 'EICHERMOT.NS',
+    'HEROMOTOCO': 'HEROMOTOCO.NS',
+    'BAJAJ-AUTO': 'BAJAJ-AUTO.NS',
+    'M&M': 'M&M.NS',
+    'INDUSINDBK': 'INDUSINDBK.NS',
 }
 
-# Indian sector ETFs and mutual funds (NSE)
 INDIAN_ETFS = {
-    'NIFTYBEES': 'NIFTYBEES.NS',   # Nifty 50 ETF
-    'BANKBEES': 'BANKBEES.NS',     # Nifty Bank ETF
-    'ITBEES': 'ITBEES.NS',         # Nifty IT ETF
-    'GOLDBEES': 'GOLDBEES.NS',     # Gold ETF
-    'LIQUIDBEES': 'LIQUIDBEES.NS', # Liquid ETF
-    'JUNIORBEES': 'JUNIORBEES.NS', # Nifty Next 50 ETF
-    'SETFNIF50': 'SETFNIF50.NS',   # SBI Nifty 50 ETF
-    'CPSEETF': 'CPSEETF.NS',       # CPSE ETF
-    'MOM50': 'MOM50.NS',           # Motilal Oswal M50 ETF
+    'NIFTYBEES': 'NIFTYBEES.NS',
+    'BANKBEES': 'BANKBEES.NS',
+    'ITBEES': 'ITBEES.NS',
+    'GOLDBEES': 'GOLDBEES.NS',
+    'LIQUIDBEES': 'LIQUIDBEES.NS',
+    'JUNIORBEES': 'JUNIORBEES.NS',
+    'SETFNIF50': 'SETFNIF50.NS',
+    'CPSEETF': 'CPSEETF.NS',
+    'MOM50': 'MOM50.NS',
 }
 
 @dataclass
 class Holding:
-    """Single portfolio holding"""
     ticker: str
     shares: float
-    cost_basis: float  # Price per share when purchased
+    cost_basis: float
     purchase_date: Optional[str] = None
     
     @property
@@ -111,7 +101,6 @@ class Holding:
 
 @dataclass
 class Portfolio:
-    """User portfolio with holdings"""
     name: str
     holdings: List[Holding]
     cash: float = 0.0
@@ -130,7 +119,6 @@ class Portfolio:
         return sum(h.cost_value for h in self.holdings) + self.cash
     
     def get_weights_by_cost(self) -> Dict[str, float]:
-        """Get portfolio weights based on cost basis"""
         total = self.total_cost
         if total == 0:
             return {}
@@ -140,14 +128,6 @@ class Portfolio:
         return weights
 
 class DataManager:
-    """
-    Manages market data from multiple sources
-    - Primary: yfinance (free, real-time)
-    - Fallback: Cached data
-    - Last resort: Synthetic data for development
-    - Supports both US and Indian markets
-    """
-    
     CACHE_DIR = "data/cache"
     
     def __init__(self, market: Market = Market.MIXED):
@@ -156,33 +136,22 @@ class DataManager:
         self.market = market
     
     def normalize_ticker(self, ticker: str) -> str:
-        """
-        Normalize ticker format for yfinance
-        - Indian NSE: Add .NS suffix if missing
-        - Indian BSE: Add .BO suffix if missing
-        - US: No suffix needed
-        """
         ticker = ticker.upper().strip()
         
-        # Already has market suffix
         if ticker.endswith('.NS') or ticker.endswith('.BO'):
             return ticker
         
-        # Check if it's a known Indian stock
         if ticker in INDIAN_BLUE_CHIPS:
             return INDIAN_BLUE_CHIPS[ticker]
         
         if ticker in INDIAN_ETFS:
             return INDIAN_ETFS[ticker]
         
-        # Check if it looks like an Indian ticker (contains special chars common in Indian tickers)
-        # or is in uppercase without being a known US ticker
         indian_indicators = ['BANK', 'PHARMA', 'AUTO', 'STEEL', 'CEMENT', 'INFRA']
         
         return ticker
     
     def detect_market(self, tickers: List[str]) -> Market:
-        """Detect if tickers are Indian, US, or mixed"""
         indian_count = 0
         us_count = 0
         
@@ -200,24 +169,22 @@ class DataManager:
             return Market.MIXED
     
     def get_benchmark(self, market: Market = None) -> str:
-        """Get appropriate benchmark for the market"""
         if market is None:
             market = self.market
         
         if market == Market.INDIA:
-            return '^NSEI'  # Nifty 50
+            return '^NSEI'
         else:
-            return 'SPY'  # S&P 500
+            return 'SPY'
     
     def get_risk_free_rate(self, market: Market = None) -> float:
-        """Get risk-free rate for the market (annualized)"""
         if market is None:
             market = self.market
         
         if market == Market.INDIA:
-            return 0.065  # ~6.5% India 10Y govt bond yield
+            return 0.065
         else:
-            return 0.045  # ~4.5% US 10Y treasury yield
+            return 0.045
     
     def fetch_data(
         self, 
@@ -226,20 +193,6 @@ class DataManager:
         end_date: str = None,
         period: str = "5y"
     ) -> Tuple[pd.DataFrame, DataSource]:
-        """
-        Fetch historical price data for tickers
-        
-        Args:
-            tickers: List of stock symbols
-            start_date: Start date (YYYY-MM-DD)
-            end_date: End date (YYYY-MM-DD)
-            period: Alternative to dates (1y, 2y, 5y, 10y, max)
-            
-        Returns:
-            DataFrame of adjusted close prices, data source used
-        """
-        
-        # Try yfinance first
         try:
             data = self._fetch_yfinance(tickers, start_date, end_date, period)
             if data is not None and len(data) > 100:
@@ -249,7 +202,6 @@ class DataManager:
         except Exception as e:
             print(f"yfinance failed: {e}")
         
-        # Try cache
         try:
             data = self._load_cache(tickers)
             if data is not None and len(data) > 100:
@@ -258,7 +210,6 @@ class DataManager:
         except Exception as e:
             print(f"Cache load failed: {e}")
         
-        # Last resort: synthetic
         print("⚠️ Using synthetic data - real data unavailable")
         data = self._generate_synthetic(tickers, period)
         self.data_source_used = DataSource.SYNTHETIC
@@ -271,11 +222,8 @@ class DataManager:
         end_date: str = None,
         period: str = "5y"
     ) -> Optional[pd.DataFrame]:
-        """Fetch from yfinance"""
-        
         print(f"Fetching {len(tickers)} tickers from yfinance...")
         
-        # Download data
         if start_date and end_date:
             data = yf.download(
                 tickers, 
@@ -295,7 +243,6 @@ class DataManager:
         if data.empty:
             return None
         
-        # Handle single vs multiple tickers
         if len(tickers) == 1:
             if 'Close' in data.columns:
                 prices = pd.DataFrame({tickers[0]: data['Close']})
@@ -305,7 +252,6 @@ class DataManager:
             if 'Close' in data.columns.get_level_values(0):
                 prices = data['Close']
             elif isinstance(data.columns, pd.MultiIndex):
-                # Try to extract Close prices
                 prices = data.xs('Close', axis=1, level=0) if 'Close' in data.columns.get_level_values(0) else None
             else:
                 prices = data
@@ -313,18 +259,15 @@ class DataManager:
         if prices is None or prices.empty:
             return None
         
-        # Drop tickers with too much missing data
         valid_cols = prices.columns[prices.notna().sum() > len(prices) * 0.8]
         prices = prices[valid_cols]
         
-        # Forward fill then drop remaining NAs
         prices = prices.ffill().dropna()
         
         print(f"✓ Downloaded {len(prices)} days for {len(prices.columns)} tickers")
         return prices
     
     def _cache_data(self, data: pd.DataFrame, tickers: List[str]):
-        """Cache data for offline use"""
         cache_file = os.path.join(self.CACHE_DIR, "price_cache.csv")
         data.to_csv(cache_file)
         
@@ -339,14 +282,12 @@ class DataManager:
             json.dump(meta, f, indent=2)
     
     def _load_cache(self, tickers: List[str]) -> Optional[pd.DataFrame]:
-        """Load cached data"""
         cache_file = os.path.join(self.CACHE_DIR, "price_cache.csv")
         if not os.path.exists(cache_file):
             return None
         
         data = pd.read_csv(cache_file, index_col=0, parse_dates=True)
         
-        # Check if we have the tickers we need
         available = set(data.columns) & set(tickers)
         if len(available) < len(tickers) * 0.5:
             return None
@@ -358,39 +299,25 @@ class DataManager:
         tickers: List[str], 
         period: str = "5y"
     ) -> pd.DataFrame:
-        """Generate synthetic but realistic data"""
-        
-        # Map period to days
         period_days = {'1y': 252, '2y': 504, '5y': 1260, '10y': 2520, 'max': 2520}
         days = period_days.get(period, 1260)
         
-        # Realistic parameters for different asset classes (annual return, annual volatility)
         params = {
-            # US Large Cap
             'SPY': (0.10, 0.15), 'VOO': (0.10, 0.15), 'IVV': (0.10, 0.15),
-            # Tech
             'QQQ': (0.12, 0.20), 'AAPL': (0.15, 0.25), 'MSFT': (0.14, 0.24),
             'GOOGL': (0.13, 0.26), 'AMZN': (0.14, 0.28), 'META': (0.12, 0.35),
             'NVDA': (0.25, 0.45), 'TSLA': (0.20, 0.55),
-            # Bonds
             'BND': (0.03, 0.05), 'AGG': (0.03, 0.05), 'TLT': (0.04, 0.15),
             'IEF': (0.03, 0.08), 'SHY': (0.02, 0.02),
-            # International
             'VEA': (0.06, 0.16), 'EFA': (0.06, 0.16), 'VWO': (0.07, 0.22),
             'EEM': (0.07, 0.24),
-            # Gold/Commodities  
             'GLD': (0.05, 0.15), 'IAU': (0.05, 0.15), 'SLV': (0.04, 0.25),
             'USO': (0.02, 0.35), 'DBC': (0.03, 0.18),
-            # REITs
             'VNQ': (0.08, 0.20), 'IYR': (0.08, 0.20),
-            # Small Cap
             'IWM': (0.09, 0.22), 'VB': (0.09, 0.20),
-            # Sector
             'XLF': (0.08, 0.22), 'XLE': (0.06, 0.28), 'XLK': (0.12, 0.22),
             'XLV': (0.09, 0.15), 'XLU': (0.07, 0.14),
             
-            # ========== INDIAN STOCKS ==========
-            # Large Cap - Nifty 50 constituents (historical avg returns and volatility)
             'RELIANCE.NS': (0.18, 0.32), 'TCS.NS': (0.16, 0.26), 
             'HDFCBANK.NS': (0.15, 0.28), 'INFY.NS': (0.17, 0.28),
             'ICICIBANK.NS': (0.16, 0.32), 'HINDUNILVR.NS': (0.14, 0.22),
@@ -402,120 +329,96 @@ class DataManager:
             'SUNPHARMA.NS': (0.15, 0.30), 'TITAN.NS': (0.20, 0.32),
             'WIPRO.NS': (0.12, 0.28), 'HCLTECH.NS': (0.16, 0.28),
             
-            # Adani Group (high volatility)
             'ADANIENT.NS': (0.35, 0.65), 'ADANIPORTS.NS': (0.20, 0.45),
             'ADANIGREEN.NS': (0.30, 0.60), 'ADANIPOWER.NS': (0.25, 0.55),
             
-            # PSU Banks (higher volatility)
             'BANKBARODA.NS': (0.12, 0.40), 'PNB.NS': (0.10, 0.42),
             'CANBK.NS': (0.11, 0.44), 'UNIONBANK.NS': (0.12, 0.45),
             
-            # IT Sector
             'TECHM.NS': (0.14, 0.32), 'LTIM.NS': (0.16, 0.30),
             'MPHASIS.NS': (0.15, 0.32), 'COFORGE.NS': (0.18, 0.35),
             
-            # Pharma
             'DRREDDY.NS': (0.14, 0.28), 'CIPLA.NS': (0.13, 0.28),
             'DIVISLAB.NS': (0.16, 0.32), 'BIOCON.NS': (0.12, 0.38),
             
-            # Auto
             'HEROMOTOCO.NS': (0.10, 0.28), 'BAJAJ-AUTO.NS': (0.12, 0.26),
             'EICHERMOT.NS': (0.15, 0.30), 'M&M.NS': (0.14, 0.32),
             'TVSMOTOR.NS': (0.16, 0.32), 'ASHOKLEY.NS': (0.14, 0.38),
             
-            # FMCG
             'NESTLEIND.NS': (0.14, 0.20), 'BRITANNIA.NS': (0.15, 0.24),
             'DABUR.NS': (0.12, 0.22), 'MARICO.NS': (0.13, 0.24),
             'COLPAL.NS': (0.11, 0.20), 'GODREJCP.NS': (0.12, 0.26),
             
-            # Metals
             'TATASTEEL.NS': (0.12, 0.40), 'JSWSTEEL.NS': (0.14, 0.42),
             'HINDALCO.NS': (0.13, 0.38), 'VEDL.NS': (0.15, 0.45),
             'NMDC.NS': (0.10, 0.35), 'COALINDIA.NS': (0.10, 0.32),
             
-            # Energy/Utilities
             'NTPC.NS': (0.10, 0.26), 'POWERGRID.NS': (0.11, 0.24),
             'ONGC.NS': (0.08, 0.30), 'BPCL.NS': (0.09, 0.32),
             'IOC.NS': (0.08, 0.30), 'GAIL.NS': (0.10, 0.32),
             
-            # Cement
             'ULTRACEMCO.NS': (0.14, 0.28), 'SHREECEM.NS': (0.13, 0.30),
             'AMBUJACEM.NS': (0.12, 0.28), 'ACC.NS': (0.11, 0.28),
             
-            # Real Estate
             'DLF.NS': (0.15, 0.45), 'GODREJPROP.NS': (0.18, 0.42),
             'OBEROIRLTY.NS': (0.16, 0.40), 'PRESTIGE.NS': (0.17, 0.38),
             
-            # Indian ETFs
             'NIFTYBEES.NS': (0.12, 0.18), 'BANKBEES.NS': (0.13, 0.24),
             'ITBEES.NS': (0.14, 0.22), 'GOLDBEES.NS': (0.08, 0.14),
             'JUNIORBEES.NS': (0.14, 0.22), 'CPSEETF.NS': (0.10, 0.25),
             
-            # Indian Indices (for reference)
-            '^NSEI': (0.12, 0.18),   # Nifty 50
-            '^BSESN': (0.12, 0.18),  # Sensex
-            '^NSEBANK': (0.13, 0.26), # Nifty Bank
-            '^CNXIT': (0.15, 0.24),   # Nifty IT
+            '^NSEI': (0.12, 0.18),
+            '^BSESN': (0.12, 0.18),
+            '^NSEBANK': (0.13, 0.26),
+            '^CNXIT': (0.15, 0.24),
         }
         
-        # Default parameters for unknown tickers
         default_params = (0.08, 0.25)
         
         np.random.seed(42)
         
-        # Generate dates
         end_date = datetime.now()
         dates = pd.bdate_range(end=end_date, periods=days)
         
-        # Generate correlated returns
         n_assets = len(tickers)
         
-        # Create correlation structure
-        # Market factor + idiosyncratic
-        market_factor = np.random.normal(0.0004, 0.01, days)  # Daily market return
-        indian_market_factor = np.random.normal(0.0005, 0.012, days)  # Indian market (slightly higher vol)
+        market_factor = np.random.normal(0.0004, 0.01, days)
+        indian_market_factor = np.random.normal(0.0005, 0.012, days)
         
         prices_dict = {}
         for ticker in tickers:
-            # Normalize ticker for lookup
             lookup_ticker = ticker.upper()
             ann_ret, ann_vol = params.get(lookup_ticker, default_params)
             daily_ret = ann_ret / 252
             daily_vol = ann_vol / np.sqrt(252)
             
-            # Determine if Indian or US stock
             is_indian = '.NS' in ticker or '.BO' in ticker or ticker.startswith('^N') or ticker.startswith('^BSE')
             
-            # Use appropriate market factor
             mkt_factor = indian_market_factor if is_indian else market_factor
             
-            # Determine beta (correlation to market)
             if lookup_ticker in ['BND', 'AGG', 'TLT', 'IEF', 'SHY']:
-                beta = -0.2  # Negative correlation for bonds
+                beta = -0.2
             elif lookup_ticker in ['GLD', 'IAU', 'GOLDBEES.NS']:
-                beta = 0.1  # Low correlation for gold
+                beta = 0.1
             elif lookup_ticker in ['NVDA', 'TSLA', 'META', 'ADANIENT.NS', 'ADANIGREEN.NS', 'BAJFINANCE.NS']:
-                beta = 1.5  # High beta stocks
+                beta = 1.5
             elif 'BANK' in lookup_ticker or lookup_ticker.endswith('BANK.NS'):
-                beta = 1.2  # Banking stocks higher beta
+                beta = 1.2
             else:
-                beta = 1.0  # Market beta
+                beta = 1.0
             
-            # Generate returns: market component + idiosyncratic
             idio_vol = daily_vol * 0.6
             market_component = beta * mkt_factor
             idio_component = np.random.normal(daily_ret * 0.4, idio_vol, days)
             
             returns = market_component + idio_component + daily_ret * 0.6
             
-            # Convert to prices (starting at 100)
             prices = 100 * np.exp(np.cumsum(returns))
             prices_dict[ticker] = prices
         
         return pd.DataFrame(prices_dict, index=dates)
     
     def get_current_prices(self, tickers: List[str]) -> Dict[str, float]:
-        """Get current prices for tickers"""
         try:
             data = yf.download(tickers, period='1d', progress=False)
             if len(tickers) == 1:
@@ -523,11 +426,9 @@ class DataManager:
             else:
                 return {t: float(data['Close'][t].iloc[-1]) for t in tickers if t in data['Close'].columns}
         except:
-            # Return synthetic current prices
             return {t: 100.0 for t in tickers}
     
     def validate_tickers(self, tickers: List[str]) -> Dict[str, bool]:
-        """Validate if tickers are real"""
         results = {}
         for ticker in tickers:
             try:
@@ -543,10 +444,6 @@ class InvalidPortfolioName(ValueError):
 
 
 class PortfolioManager:
-    """
-    Manage user portfolios
-    """
-    
     PORTFOLIO_DIR = "data/portfolios"
     MAX_NAME_LENGTH = 100
     
@@ -554,13 +451,6 @@ class PortfolioManager:
         os.makedirs(self.PORTFOLIO_DIR, exist_ok=True)
     
     def _portfolio_path(self, name: str) -> str:
-        """Resolve a portfolio name to a path inside PORTFOLIO_DIR.
-
-        The name reaches this from user input in the dashboard, so it is
-        resolved and then checked for containment rather than filtered as a
-        string. Without this, a name of "../../anything" writes, reads, or
-        deletes outside the portfolio directory.
-        """
         if not isinstance(name, str) or not name.strip():
             raise InvalidPortfolioName("A portfolio name is required")
         if len(name) > self.MAX_NAME_LENGTH:
@@ -592,17 +482,6 @@ class PortfolioManager:
         holdings: List[Dict],
         cash: float = 0
     ) -> Portfolio:
-        """
-        Create a new portfolio
-        
-        Args:
-            name: Portfolio name
-            holdings: List of dicts with ticker, shares, cost_basis
-            cash: Cash balance
-            
-        Returns:
-            Portfolio object
-        """
         holding_objects = [
             Holding(
                 ticker=h['ticker'].upper(),
@@ -623,7 +502,6 @@ class PortfolioManager:
         return portfolio
     
     def save_portfolio(self, portfolio: Portfolio):
-        """Save portfolio to disk"""
         filepath = self._portfolio_path(portfolio.name)
         
         data = {
@@ -637,7 +515,6 @@ class PortfolioManager:
             json.dump(data, f, indent=2)
     
     def load_portfolio(self, name: str) -> Optional[Portfolio]:
-        """Load portfolio from disk"""
         filepath = self._portfolio_path(name)
         
         if not os.path.exists(filepath):
@@ -655,12 +532,10 @@ class PortfolioManager:
         )
     
     def list_portfolios(self) -> List[str]:
-        """List all saved portfolios"""
         files = os.listdir(self.PORTFOLIO_DIR)
         return [f.replace('.json', '') for f in files if f.endswith('.json')]
     
     def delete_portfolio(self, name: str):
-        """Delete a portfolio"""
         filepath = self._portfolio_path(name)
         if os.path.exists(filepath):
             os.remove(filepath)
@@ -670,8 +545,6 @@ class PortfolioManager:
         portfolio: Portfolio,
         current_prices: Dict[str, float]
     ) -> Dict:
-        """Calculate current portfolio value and P&L"""
-        
         holdings_value = []
         total_current = portfolio.cash
         total_cost = portfolio.cash
@@ -692,13 +565,12 @@ class PortfolioManager:
                 'current_value': current_value,
                 'pnl': pnl,
                 'pnl_pct': pnl_pct,
-                'weight': 0  # Will be calculated after
+                'weight': 0
             })
             
             total_current += current_value
             total_cost += cost_value
         
-        # Calculate weights
         for h in holdings_value:
             h['weight'] = h['current_value'] / total_current if total_current > 0 else 0
         
@@ -713,7 +585,6 @@ class PortfolioManager:
         }
 
 
-# Example portfolios for quick start
 EXAMPLE_PORTFOLIOS = {
     'aggressive_growth': {
         'name': 'Aggressive Growth',
@@ -762,7 +633,6 @@ EXAMPLE_PORTFOLIOS = {
         ],
         'cash': 5000
     },
-    # ========== INDIAN PORTFOLIOS ==========
     'india_bluechip': {
         'name': 'India Blue Chip',
         'market': 'INDIA',
@@ -781,9 +651,9 @@ EXAMPLE_PORTFOLIOS = {
         'market': 'INDIA',
         'currency': 'INR',
         'holdings': [
-            {'ticker': 'NIFTYBEES.NS', 'shares': 500, 'cost_basis': 250},  # Nifty ETF
-            {'ticker': 'BANKBEES.NS', 'shares': 200, 'cost_basis': 450},   # Banking ETF
-            {'ticker': 'GOLDBEES.NS', 'shares': 100, 'cost_basis': 55},    # Gold ETF
+            {'ticker': 'NIFTYBEES.NS', 'shares': 500, 'cost_basis': 250},
+            {'ticker': 'BANKBEES.NS', 'shares': 200, 'cost_basis': 450},
+            {'ticker': 'GOLDBEES.NS', 'shares': 100, 'cost_basis': 55},
             {'ticker': 'HDFCBANK.NS', 'shares': 50, 'cost_basis': 1600},
             {'ticker': 'ITC.NS', 'shares': 200, 'cost_basis': 450},
             {'ticker': 'LT.NS', 'shares': 30, 'cost_basis': 3500},
@@ -862,16 +732,13 @@ EXAMPLE_PORTFOLIOS = {
         ],
         'cash': 100000
     },
-    # ========== MIXED GLOBAL PORTFOLIO ==========
     'global_diversified': {
         'name': 'Global Diversified',
         'market': 'MIXED',
         'holdings': [
-            # US exposure
             {'ticker': 'SPY', 'shares': 50, 'cost_basis': 450},
             {'ticker': 'QQQ', 'shares': 25, 'cost_basis': 380},
             {'ticker': 'GLD', 'shares': 20, 'cost_basis': 185},
-            # India exposure
             {'ticker': 'NIFTYBEES.NS', 'shares': 300, 'cost_basis': 250},
             {'ticker': 'HDFCBANK.NS', 'shares': 50, 'cost_basis': 1600},
             {'ticker': 'TCS.NS', 'shares': 20, 'cost_basis': 3800},
@@ -886,7 +753,6 @@ if __name__ == "__main__":
     print("DATA MANAGER v2.0 TEST")
     print("=" * 60)
     
-    # Test data fetching
     dm = DataManager()
     tickers = ['SPY', 'QQQ', 'BND', 'GLD']
     
@@ -896,7 +762,6 @@ if __name__ == "__main__":
     print(f"   Shape: {prices.shape}")
     print(f"   Date range: {prices.index[0]} to {prices.index[-1]}")
     
-    # Test portfolio manager
     pm = PortfolioManager()
     
     print("\n2. Creating sample portfolio...")
@@ -914,7 +779,6 @@ if __name__ == "__main__":
     print(f"   Total cost: ${portfolio.total_cost:,.2f}")
     print(f"   Weights by cost: {portfolio.get_weights_by_cost()}")
     
-    # Test current value
     print("\n3. Calculating current value...")
     current_prices = dm.get_current_prices(portfolio.tickers)
     valuation = pm.calculate_current_value(portfolio, current_prices)
