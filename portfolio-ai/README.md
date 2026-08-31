@@ -151,7 +151,7 @@ portfolio-ai/
 ### Setup
 
 ```bash
-git clone https://github.com/your-username/portfolio-risk-engine.git
+git clone https://github.com/abhnvgrg/portfolio-risk-engine.git
 cd portfolio-risk-engine
 
 python -m venv venv
