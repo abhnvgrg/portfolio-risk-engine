@@ -3,7 +3,6 @@ import pandas as pd
 from typing import Dict, List, Tuple, Optional
 from dataclasses import dataclass
 from enum import Enum
-from datetime import datetime, timedelta
 
 
 class HistoricalCrisis(Enum):
@@ -546,75 +545,3 @@ class ScenarioEngine:
             best_case=best_case,
             average_drawdown=avg_dd
         )
-    
-    def run_comprehensive_stress_test(
-        self,
-        weights: np.ndarray
-    ) -> Dict[str, ScenarioResult]:
-        results = {}
-        
-        for crisis in HistoricalCrisis:
-            results[f"historical_{crisis.value}"] = self.run_historical_crisis(crisis, weights)
-        
-        for template_name in self.SCENARIO_TEMPLATES:
-            results[f"scenario_{template_name}"] = self.run_template_scenario(template_name, weights)
-        
-        return results
-
-
-if __name__ == "__main__":
-    print("=" * 70)
-    print("SCENARIO ENGINE v2.0 TEST")
-    print("=" * 70)
-    
-    import sys
-    import os
-    sys.path.insert(0, os.path.dirname(__file__))
-    
-    from data_manager import DataManager
-    
-    dm = DataManager()
-    tickers = ['SPY', 'QQQ', 'BND', 'GLD', 'AAPL', 'MSFT']
-    prices, source = dm.fetch_data(tickers, period='3y')
-    returns = prices.pct_change().dropna()
-    
-    print(f"\nAssets: {tickers}")
-    
-    engine = ScenarioEngine(returns)
-    
-    weights = np.array([0.30, 0.15, 0.25, 0.10, 0.10, 0.10])
-    
-    print(f"\nPortfolio: SPY 30%, QQQ 15%, BND 25%, GLD 10%, AAPL 10%, MSFT 10%")
-    
-    print("\n" + "=" * 70)
-    print("HISTORICAL CRISIS STRESS TESTS")
-    print("=" * 70)
-    
-    stress_test = engine.run_all_historical_crises(weights)
-    
-    print(f"\n{'Crisis':<35} {'Return':>10} {'Max DD':>10} {'Recovery':>12}")
-    print("-" * 70)
-    
-    for name, result in stress_test.scenarios.items():
-        recovery = f"{result.recovery_days} days" if result.recovery_days else "N/A"
-        print(f"{result.scenario_name:<35} {result.portfolio_return*100:>9.1f}% {result.max_drawdown*100:>9.1f}% {recovery:>12}")
-    
-    print("-" * 70)
-    print(f"Worst case: {stress_test.scenarios[stress_test.worst_case].scenario_name}")
-    print(f"Best case:  {stress_test.scenarios[stress_test.best_case].scenario_name}")
-    print(f"Average drawdown: {stress_test.average_drawdown*100:.1f}%")
-    
-    print("\n" + "=" * 70)
-    print("SCENARIO TEMPLATES")
-    print("=" * 70)
-    
-    print(f"\n{'Scenario':<35} {'Return':>10} {'Description':<30}")
-    print("-" * 70)
-    
-    for template_name in engine.SCENARIO_TEMPLATES:
-        result = engine.run_template_scenario(template_name, weights)
-        print(f"{result.scenario_name:<35} {result.portfolio_return*100:>9.1f}% {result.description[:30]}")
-    
-    print("\n" + "=" * 70)
-    print("✓ SCENARIO ENGINE v2.0 READY")
-    print("=" * 70)

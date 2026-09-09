@@ -1,7 +1,7 @@
 import numpy as np
 import pandas as pd
-from scipy.optimize import minimize, Bounds, LinearConstraint
-from typing import Dict, List, Tuple, Optional, Callable
+from scipy.optimize import minimize
+from typing import Dict, List, Tuple, Optional
 from dataclasses import dataclass
 import warnings
 warnings.filterwarnings('ignore')
@@ -169,38 +169,6 @@ class PortfolioOptimizer:
             max_weights=max_weights,
             target_return=target_return
         )
-    
-    def optimize_target_risk(
-        self,
-        target_volatility: float,
-        min_weights: Optional[Dict[str, float]] = None,
-        max_weights: Optional[Dict[str, float]] = None
-    ) -> OptimizationResult:
-        bounds = self._build_bounds(min_weights, max_weights)
-        constraints = [
-            {'type': 'eq', 'fun': lambda w: np.sum(w) - 1},
-            {'type': 'eq', 'fun': lambda w: self._portfolio_volatility(w) - target_volatility}
-        ]
-        
-        initial_weights = np.array([1/self.n_assets] * self.n_assets)
-        
-        result = minimize(
-            lambda w: -self._portfolio_return(w),
-            initial_weights,
-            method='SLSQP',
-            bounds=bounds,
-            constraints=constraints
-        )
-        
-        weights = result.x
-        return OptimizationResult(
-            weights=weights,
-            expected_return=self._portfolio_return(weights),
-            volatility=self._portfolio_volatility(weights),
-            sharpe_ratio=self._sharpe_ratio(weights),
-            assets=self.assets
-        )
-    
     
     def calculate_efficient_frontier(
         self,
@@ -422,71 +390,3 @@ class PortfolioOptimizer:
             sharpe_ratio=self._sharpe_ratio(weights),
             assets=self.assets
         )
-
-
-if __name__ == "__main__":
-    print("=" * 70)
-    print("PORTFOLIO OPTIMIZER v2.0 TEST")
-    print("=" * 70)
-    
-    import sys
-    import os
-    sys.path.insert(0, os.path.dirname(__file__))
-    
-    from data_manager import DataManager
-    
-    dm = DataManager()
-    tickers = ['SPY', 'QQQ', 'BND', 'GLD', 'AAPL', 'MSFT', 'VNQ', 'EFA']
-    prices, source = dm.fetch_data(tickers, period='5y')
-    
-    returns = prices.pct_change().dropna()
-    
-    print(f"\nData: {len(returns)} days, {len(tickers)} assets")
-    
-    opt = PortfolioOptimizer(returns)
-    
-    print("\n" + "=" * 70)
-    print("OPTIMIZED PORTFOLIOS")
-    print("=" * 70)
-    
-    min_vol = opt.optimize_min_volatility()
-    print(f"\n📉 MIN VOLATILITY PORTFOLIO")
-    print(f"   Return: {min_vol.expected_return*100:>6.2f}%  |  Vol: {min_vol.volatility*100:>6.2f}%  |  Sharpe: {min_vol.sharpe_ratio:>5.3f}")
-    for asset, weight in min_vol.get_allocation().items():
-        if weight > 0.01:
-            print(f"   {asset}: {weight*100:>5.1f}%")
-    
-    max_sharpe = opt.optimize_max_sharpe()
-    print(f"\n📈 MAX SHARPE PORTFOLIO")
-    print(f"   Return: {max_sharpe.expected_return*100:>6.2f}%  |  Vol: {max_sharpe.volatility*100:>6.2f}%  |  Sharpe: {max_sharpe.sharpe_ratio:>5.3f}")
-    for asset, weight in max_sharpe.get_allocation().items():
-        if weight > 0.01:
-            print(f"   {asset}: {weight*100:>5.1f}%")
-    
-    risk_parity = opt.optimize_risk_parity()
-    print(f"\n⚖️ RISK PARITY PORTFOLIO")
-    print(f"   Return: {risk_parity.expected_return*100:>6.2f}%  |  Vol: {risk_parity.volatility*100:>6.2f}%  |  Sharpe: {risk_parity.sharpe_ratio:>5.3f}")
-    for asset, weight in risk_parity.get_allocation().items():
-        if weight > 0.01:
-            print(f"   {asset}: {weight*100:>5.1f}%")
-    
-    print(f"\n🔒 CONSTRAINED PORTFOLIO (max 20% per asset, min 5% bonds)")
-    constrained = opt.optimize_with_constraints(
-        objective='max_sharpe',
-        max_weights={a: 0.20 for a in tickers},
-        min_weights={'BND': 0.05}
-    )
-    print(f"   Return: {constrained.expected_return*100:>6.2f}%  |  Vol: {constrained.volatility*100:>6.2f}%  |  Sharpe: {constrained.sharpe_ratio:>5.3f}")
-    for asset, weight in constrained.get_allocation().items():
-        if weight > 0.01:
-            print(f"   {asset}: {weight*100:>5.1f}%")
-    
-    print(f"\n📊 EFFICIENT FRONTIER")
-    ef = opt.calculate_efficient_frontier(n_portfolios=50)
-    print(f"   Points calculated: {len(ef.returns)}")
-    print(f"   Return range: {ef.returns.min()*100:.2f}% to {ef.returns.max()*100:.2f}%")
-    print(f"   Volatility range: {ef.volatilities.min()*100:.2f}% to {ef.volatilities.max()*100:.2f}%")
-    
-    print("\n" + "=" * 70)
-    print("✓ PORTFOLIO OPTIMIZER v2.0 READY")
-    print("=" * 70)

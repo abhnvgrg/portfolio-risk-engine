@@ -1,11 +1,10 @@
 import yfinance as yf
 import pandas as pd
 import numpy as np
-from datetime import datetime, timedelta
+from datetime import datetime
 from typing import List, Dict, Optional, Tuple
 import json
 import os
-import requests
 from dataclasses import dataclass, asdict
 from enum import Enum
 
@@ -427,16 +426,6 @@ class DataManager:
                 return {t: float(data['Close'][t].iloc[-1]) for t in tickers if t in data['Close'].columns}
         except:
             return {t: 100.0 for t in tickers}
-    
-    def validate_tickers(self, tickers: List[str]) -> Dict[str, bool]:
-        results = {}
-        for ticker in tickers:
-            try:
-                info = yf.Ticker(ticker).info
-                results[ticker] = 'regularMarketPrice' in info or 'previousClose' in info
-            except:
-                results[ticker] = False
-        return results
 
 
 class InvalidPortfolioName(ValueError):

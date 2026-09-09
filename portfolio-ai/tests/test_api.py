@@ -13,7 +13,7 @@ def test_the_index_lists_the_endpoints(client):
 
 
 def test_health_reports_the_loaded_dataset(client):
-    body = client.get("/api/health").json() if False else client.get("/health").json()
+    body = client.get("/health").json()
 
     assert body["status"] == "healthy"
     assert body["assets_loaded"] > 0
