@@ -102,7 +102,6 @@ def test_scenario_results_are_deterministic(scenarios, equal_weights):
 
 
 def test_an_unmapped_asset_gets_a_default_shock(returns):
-    import pandas as pd
     from scenario_engine import HistoricalCrisis, ScenarioEngine
 
     invented = returns.rename(columns={returns.columns[0]: "NOT_A_REAL_TICKER"})

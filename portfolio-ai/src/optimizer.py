@@ -16,10 +16,10 @@ class OptimizationResult:
     assets: List[str]
     
     def get_allocation(self) -> Dict[str, float]:
-        return {asset: weight for asset, weight in zip(self.assets, self.weights)}
+        return dict(zip(self.assets, self.weights, strict=True))
     
     def get_allocation_pct(self) -> Dict[str, float]:
-        return {asset: weight * 100 for asset, weight in zip(self.assets, self.weights)}
+        return {asset: weight * 100 for asset, weight in zip(self.assets, self.weights, strict=True)}
 
 
 @dataclass
@@ -204,7 +204,7 @@ class PortfolioOptimizer:
                 frontier_vols.append(result.volatility)
                 frontier_sharpes.append(result.sharpe_ratio)
                 frontier_weights.append(result.weights)
-            except:
+            except Exception:
                 continue
         
         return EfficientFrontier(
@@ -302,7 +302,7 @@ class PortfolioOptimizer:
             })
         
         if sector_constraints:
-            for sector_name, (assets, min_pct, max_pct) in sector_constraints.items():
+            for assets, min_pct, max_pct in sector_constraints.values():
                 indices = [self.assets.index(a) for a in assets if a in self.assets]
                 if indices:
                     constraints.append({
@@ -319,7 +319,8 @@ class PortfolioOptimizer:
         elif objective == 'min_vol':
             obj_func = self._portfolio_volatility
         elif objective == 'max_return':
-            obj_func = lambda w: -self._portfolio_return(w)
+            def obj_func(w):
+                return -self._portfolio_return(w)
         else:
             raise ValueError(f"Unknown objective: {objective}")
         

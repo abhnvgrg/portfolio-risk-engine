@@ -1,6 +1,6 @@
 import numpy as np
 import pandas as pd
-from typing import Dict, List, Tuple, Optional
+from typing import Dict, List, Optional
 from dataclasses import dataclass
 from enum import Enum
 
@@ -423,7 +423,7 @@ class ScenarioEngine:
         crisis_data = self.HISTORICAL_CRISES[crisis]
         
         asset_returns = {}
-        for i, asset in enumerate(self.assets):
+        for asset in self.assets:
             if asset in crisis_data['asset_shocks']:
                 asset_returns[asset] = crisis_data['asset_shocks'][asset]
             else:
@@ -476,7 +476,7 @@ class ScenarioEngine:
         volatility_multiplier: float = 2.0
     ) -> ScenarioResult:
         asset_returns = {}
-        for i, asset in enumerate(self.assets):
+        for asset in self.assets:
             if asset in asset_shocks:
                 asset_returns[asset] = asset_shocks[asset]
             else:

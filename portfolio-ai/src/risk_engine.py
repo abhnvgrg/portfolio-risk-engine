@@ -1,8 +1,7 @@
 import numpy as np
 import pandas as pd
 from scipy import stats
-from scipy.optimize import minimize
-from typing import Dict, List, Tuple, Optional
+from typing import Dict, List, Optional
 from dataclasses import dataclass
 from enum import Enum
 import warnings

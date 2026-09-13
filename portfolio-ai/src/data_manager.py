@@ -146,8 +146,6 @@ class DataManager:
         if ticker in INDIAN_ETFS:
             return INDIAN_ETFS[ticker]
         
-        indian_indicators = ['BANK', 'PHARMA', 'AUTO', 'STEEL', 'CEMENT', 'INFRA']
-        
         return ticker
     
     def detect_market(self, tickers: List[str]) -> Market:
@@ -379,8 +377,6 @@ class DataManager:
         end_date = datetime.now()
         dates = pd.bdate_range(end=end_date, periods=days)
         
-        n_assets = len(tickers)
-        
         market_factor = np.random.normal(0.0004, 0.01, days)
         indian_market_factor = np.random.normal(0.0005, 0.012, days)
         
@@ -424,7 +420,7 @@ class DataManager:
                 return {tickers[0]: float(data['Close'].iloc[-1])}
             else:
                 return {t: float(data['Close'][t].iloc[-1]) for t in tickers if t in data['Close'].columns}
-        except:
+        except Exception:
             return {t: 100.0 for t in tickers}
 
 

@@ -191,7 +191,8 @@ async def analyse_portfolio(request: PortfolioRequest) -> PortfolioResponse:
 
     metrics = engine.full_analysis(weights)
     allocation = {
-        asset: float(weight) for asset, weight in zip(state["assets"], weights)
+        asset: float(weight)
+        for asset, weight in zip(state["assets"], weights, strict=True)
     }
 
     return PortfolioResponse(
